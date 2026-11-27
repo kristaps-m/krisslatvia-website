@@ -44,6 +44,7 @@ function animate(time) {
       partilce.update(mouseX, mouseY);
     }
     partilce.look(boundries, radarEffectAngle);
+    // partilce.canIdrawRedLine(boundries);
     partilce.checkHitRayTrigger(rayTriggerList, boundries);
     for (let rayTrigger of rayTriggerList){
       rayTrigger.drawRayTrigger();

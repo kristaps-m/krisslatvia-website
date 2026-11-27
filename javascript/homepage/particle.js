@@ -7,6 +7,7 @@ class Particle {
     }
     this.rightAngleRaysColor = "rgba(255, 238, 0, 0.4)";
     this.startingAngle = 0;
+    // this.redRayIndex = 15;
   }
 
   update(x,y) {
@@ -29,9 +30,12 @@ class Particle {
   }
 
   look(boundries, angleSize) {
-    this.startingAngle+=5;
+    // ctx.fillText(`a - ${this.rays.length}`, 380, 370);
+    this.startingAngle += 3;
+    // this.redRayIndex += 3;
     if(this.startingAngle >= 360){
-      this.startingAngle=0;
+      this.startingAngle = 0;
+      // this.redRayIndex = 15;
     }
     // first loop goes through all rays
     for (let ray of this.rays) {
@@ -48,12 +52,12 @@ class Particle {
         }
       }
       if(closest){
-        this.thisIsMyPuppy(closest, ray, angleSize);
+        this.drawYellowRays(closest, ray, angleSize);
       }
     }
   }
 
-  thisIsMyPuppy(closest, ray, angleSize){
+  drawYellowRays(closest, ray, angleSize){
     // optimised Radar effect by chatgpt.com
     // mine was to much nested coditionals (if statements)
     let endAngle = (this.startingAngle + angleSize) % 360;
@@ -65,9 +69,13 @@ class Particle {
         withinRange = ray.angleInDegrees >= this.startingAngle || ray.angleInDegrees <= endAngle;
     }
 
-    if (withinRange) {
+    if (withinRange) {       
         ctx.strokeStyle = "rgba(251, 255, 0, 0.4)";
-    } else {
+      if (ray.angleInDegrees + 15 === this.startingAngle + 15) {
+        ctx.strokeStyle = "red";
+      }
+    }
+    else {
         ctx.strokeStyle = ray.angleInDegrees % 90 === 0 ? this.rightAngleRaysColor : "rgba(249, 255, 0, 0.6)";
     }
 
@@ -76,5 +84,42 @@ class Particle {
     ctx.moveTo(this.pos.x, this.pos.y);
     ctx.lineTo(closest.x, closest.y);
     ctx.stroke();
+    // ctx.font = "20px Georgia";
+    // ctx.fillText(`a - ${this.startingAngle}`, 50, 30);
+  }
+
+  canIdrawRedLine(boundries){
+    // console.log(boundries);
+    // this.startingAngle+=3;
+    // if(this.startingAngle >= 360){
+    //   this.startingAngle = 0;
+    // }
+    // first loop goes through all rays
+    for (let i = 0; i < this.rays.length; i++) {
+      const ray = this.rays[i];
+      let closest = null;
+      let record = Infinity;
+      // second loop goes through all boundries and checks if ray intersects with each boundary
+      for (let b of boundries){
+        const pt = ray.intersect(b);
+        if(pt){
+          const distance = distanceBetween2Points(this.pos.x, this.pos.y, pt.x, pt.y);
+          if (distance < record) {
+            closest = pt; record = distance;
+          };
+        }
+      }
+      if(closest){
+        // this.drawYellowRays(closest, ray, angleSize, this.redRayIndex);
+        // if (ray.angleInDegrees === this.startingAngle) {
+        //   ctx.strokeStyle = "red";
+        // }
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(this.pos.x, this.pos.y);
+        ctx.lineTo(closest.x, closest.y);
+        ctx.stroke();
+      }
+    }
   }
 };
